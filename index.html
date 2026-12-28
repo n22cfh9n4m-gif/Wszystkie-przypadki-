@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Przypadki · testy</title>
+<style>
+:root{--bordo:#6e1d2c;--bordo-d:#4f1420;--beige:#f4ebdd;--beige-2:#e9dcc6;--pista:#9db58a;--pista-l:#dfe9d3;--ink:#2e1a1e;--muted:#7a6268;--ok:#3f7a4c;--bad:#a3342f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--beige);color:var(--ink);font:16px/1.75 "Segoe UI",system-ui,sans-serif}
+.wrap{max-width:800px;margin:0 auto;padding:26px 18px 48px}
+header{border-bottom:2px solid var(--bordo);padding-bottom:12px;margin-bottom:18px}
+h1{font:600 30px/1.2 Georgia,serif;color:var(--bordo);margin:0 0 4px}
+h2{font:600 22px Georgia,serif;color:var(--bordo);margin:0 0 6px}
+.sub{color:var(--muted);margin:0}
+.box{background:#fff8ee;border:1px solid var(--beige-2);border-radius:12px;padding:14px 18px;margin:0 0 22px}
+.theory table{width:100%;border-collapse:collapse;font-size:15px}
+.theory td{padding:3px 8px;border-bottom:1px solid var(--beige-2)}
+.theory td:first-child{color:var(--bordo);font-weight:600;white-space:nowrap}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;position:sticky;top:0;z-index:3;background:var(--beige);padding:8px 0;margin-bottom:14px}
+.tab{font:inherit;font-size:14px;background:#fff8ee;border:1px solid var(--bordo);color:var(--bordo);border-radius:999px;padding:4px 12px;cursor:pointer}
+.tab.on{background:var(--bordo);color:#fff}
+.tab:disabled{opacity:.4;cursor:default}
+select.mode{font:inherit;padding:4px 8px;border:1px solid var(--bordo);border-radius:6px;background:#fff;color:var(--ink)}
+p.sent{margin:0 0 10px}
+.vocab{border-bottom:1px dotted var(--bordo);cursor:pointer;color:var(--bordo)}
+.tr{display:none;color:var(--muted);font-size:14px;margin-left:3px}
+.tr.on{display:inline}
+input.gap{font:inherit;border:none;border-bottom:2px solid var(--bordo);background:transparent;padding:0 4px;color:var(--ink);width:8.5em}
+input.gap:focus{outline:none;background:var(--pista-l)}
+.lem{color:var(--muted);font-size:13px}
+.right{border-bottom-color:var(--ok)!important;color:var(--ok)!important}
+.wrong{border-bottom-color:var(--bad)!important;color:var(--bad)!important}
+.rule{display:none;font-size:14px;background:var(--beige);border-left:3px solid var(--pista);padding:6px 10px;border-radius:6px;margin:2px 0 8px}
+.rule.on{display:block}
+button.btn{font:inherit;font-size:14px;background:var(--bordo);color:#fff;border:none;border-radius:6px;padding:7px 16px;cursor:pointer}
+button.btn:hover{background:var(--bordo-d)}
+button.ghost{background:transparent;color:var(--bordo);border:1px solid var(--bordo)}
+.status{font-size:14px;color:var(--muted);margin-left:6px}
+#summary{display:none}
+#summary table{border-collapse:collapse;font-size:15px;margin:6px 0}
+#summary td,#summary th{padding:3px 14px 3px 0;text-align:left}
+#resbox{width:100%;height:120px;font:14px/1.5 monospace;border:1px solid var(--beige-2);border-radius:6px;padding:8px;background:#fff;color:var(--ink);margin-top:6px}
+.gloss{columns:2;font-size:15px}
+.gloss div{break-inside:avoid;padding:2px 0}
+.gloss b{color:var(--bordo)}
+.todo{color:var(--muted);font-style:italic}
+footer{margin-top:28px;border-top:2px solid var(--bordo);padding-top:16px;text-align:center}
+footer .author{font:600 18px Georgia,serif;color:var(--bordo);margin:0}
+footer .role{color:var(--muted);margin:2px 0 10px;font-size:14px}
+footer .src{font-size:14px;color:var(--muted);margin:8px 0 12px}
+.contacts{display:flex;flex-direction:column;gap:10px;align-items:center}
+.contacts a{display:inline-flex;align-items:center;gap:10px;color:var(--ink);text-decoration:none;background:#fff8ee;border:1px solid var(--beige-2);border-radius:999px;padding:7px 18px 7px 10px}
+.contacts a:hover{border-color:var(--pista);background:var(--pista-l)}
+.contacts svg{width:26px;height:26px;flex:none}
+.slot{display:inline-block;min-width:6em;border-bottom:2px dashed var(--bordo);text-align:center;cursor:pointer;padding:0 6px;color:var(--bordo);font-weight:600}
+.slot.sel{background:var(--pista-l)}
+.bank{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.chip{background:var(--beige);border:1px solid var(--bordo);color:var(--bordo);border-radius:999px;padding:2px 12px;cursor:pointer;font:inherit;font-size:14px}
+.chip:disabled{opacity:.35;cursor:default}
+select.gap{font:inherit;border:none;border-bottom:2px solid var(--bordo);background:transparent;padding:0 4px;color:var(--ink)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <h1>Przypadki · testy</h1>
+  <p class="sub">Przypadki w tekście · zadania do wykonania po kolei</p>
+</header>
+
+<div class="box theory">
+  <h2 style="font-size:18px">Przypomnij sobie: pytania do przypadków</h2>
+  <table>
+    <tr><td>Mianownik</td><td>kto? co? · to jest…</td></tr>
+    <tr><td>Dopełniacz</td><td>kogo? czego? · nie ma, bez, od, dzięki, obok, po, z (skąd?)</td></tr>
+    <tr><td>Celownik</td><td>komu? czemu? · daję, pomagam, dzięki (komu?)</td></tr>
+    <tr><td>Biernik</td><td>kogo? co? · widzę, kupuję, chwalę sobie, na, przez</td></tr>
+    <tr><td>Narzędnik</td><td>kim? czym? · z, pod, nad, za, przed, rozmawiać z</td></tr>
+    <tr><td>Miejscownik</td><td>o kim? o czym? · w, na, o, po, przy</td></tr>
+  </table>
+</div>
+
+<div class="bar">
+  <label style="margin-left:auto;font-size:14px">Tryb: <select class="mode" id="mode">
+    <option value="study">uczę się (z wyjaśnieniami)</option>
+    <option value="test">test (tylko wynik)</option>
+  </select></label>
+  <button class="btn" id="sumBtn">Podsumowanie</button>
+</div>
+
+<div id="summary" class="box"></div>
+<div id="tests"></div>
+
+<section class="box">
+  <h2>Słowniczek</h2>
+  <div class="gloss" id="gloss"></div>
+</section>
+
+<footer>
+  <p class="author">Autor: Настя · репетитор języka polskiego</p>
+  <p class="role">Indywidualne lekcje polskiego jako obcego · Wrocław</p>
+  <div class="contacts">
+    <a href="https://www.instagram.com/miedzy_slowami_pl/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="ig" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#f9a23b"/><stop offset=".5" stop-color="#d6306f"/><stop offset="1" stop-color="#7a3fbf"/></linearGradient></defs><rect x="2.5" y="2.5" width="19" height="19" rx="5.5" fill="none" stroke="url(#ig)" stroke-width="2.2"/><circle cx="12" cy="12" r="4.3" fill="none" stroke="url(#ig)" stroke-width="2.2"/><circle cx="17.4" cy="6.6" r="1.3" fill="#d6306f"/></svg><span>Instagram: @miedzy_slowami_pl</span></a>
+    <a href="https://www.threads.net/@miedzy_slowami_pl" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="1" width="22" height="22" rx="6" fill="#111"/><path d="M15.5 11.1c-.1-2.6-1.6-4.1-4.2-4.1-1.5 0-2.7.6-3.4 1.8l1.3.9c.5-.8 1.3-1.1 2.1-1.1 1.2 0 1.9.7 2.1 1.9-.6-.1-1.2-.2-1.9-.1-1.9.1-3.1 1.2-3 2.7.1 1.4 1.3 2.3 3 2.2 1.4-.1 2.4-.8 2.8-2 .4.2.6.6.7 1.1.3 1.2.3 2.3-.5 3.2-.8 1-2 1.4-3.9 1.4-2.1 0-3.7-.7-4.7-2-1-1.3-1.4-3-1.4-5.2 0-2.1.5-3.9 1.4-5.2 1-1.3 2.6-2 4.7-2 2.1 0 3.7.7 4.8 2 .6.8.9 1.8 1.1 3l1.5-.4c-.3-1.4-.8-2.6-1.6-3.6C15.5 4.7 13.8 4 11.6 4 9.4 4 7.7 4.7 6.6 6.1 5.6 7.4 5.1 9.3 5.1 11.7s.5 4.2 1.5 5.6c1.1 1.4 2.8 2.1 5 2.1 2 0 3.4-.5 4.5-1.7 1.4-1.6 1.4-3.6.8-5-.3-.7-.9-1.4-1.8-1.9zm-3.8 3.5c-1.1.1-2.2-.5-2.2-1.5 0-.9.8-1.5 2.1-1.6.5 0 1 0 1.4.1-.2 1.4-.8 2.9-1.3 3z" fill="#fff"/></svg><span>Threads: @miedzy_slowami_pl</span></a>
+    <a href="https://t.me/+48693462466" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#2aa3d8"/><path d="M5.4 11.6l11.6-4.5c.5-.2 1 .1.8.9l-2 9.4c-.1.6-.5.8-1 .5l-2.9-2.1-1.4 1.4c-.2.2-.3.3-.6.3l.2-3 5.4-4.9c.2-.2 0-.3-.3-.1L8.6 13.6l-2.9-.9c-.6-.2-.6-.6.1-.9z" fill="#fff"/></svg><span>Telegram: 693462466</span></a>
+  </div>
+  <p class="src">Ćwiczenia opracowane z inspiracją tematów z podręcznika: Моклиця А. <i>Język polski: ćwiczenia fleksyjne</i>. Луцьк, 2020. 137 с.</p>
+</footer>
+
+</div>
+
+<script>
+// Тест 1: ввод формы. T = ввод (a = ответ, b = начальная форма, c = падеж, r = правило)
+const T=(a,b,c,r)=>({k:'T',a,b,c,r});
+const B=(o,a,c,r)=>({k:'B',o,a,c,r});
+const D=(o,a,c,r)=>({k:'D',o,a,c,r});
+const V=(w,tr)=>({k:'V',w,tr});
+
+const TESTS=[
+{id:1, title:"Wrocław – miasto krasnali", type:"Wpisz formę", paras:[
+  [{k:'H',t:'Tekst a'}],
+  ["Wrocław od kilku lat przyciąga turystów z całego świata, zwłaszcza dzięki ",T("krasnali","krasnal","Dopełniacz","dzięki + dopełniacz l.mn.: dzięki komu? → dzięki krasnali (nie krasnalom)."),". ",V("Małe brązowe figurki","małe brązowe figurki")," można znaleźć na każdym kroku."],
+  ["Według przewodników najlepiej zacząć zwiedzanie od ",T("Rynku","Rynek","Dopełniacz","od + dopełniacz: od czego? → od Rynku."),", gdzie stoi piękny ratusz."],
+  ["Kilka lat temu miasto obchodziło jubileusz ",T("uniwersytetu","uniwersytet","Dopełniacz","jubileusz czego? → jubileusz uniwersytetu (rzeczownik w dopełniaczu po rzeczowniku)."),"."],
+  ["Studenci z zagranicy chwalą sobie ",T("życie","życie","Biernik","chwalić sobie + biernik: co? → życie (nijakie: w bierniku bez zmian)."),"w mieście, choć czynsze bywają wysokie."],
+  ["Wielu z nich mieszka w pobliżu ",T("rzeki","rzeka","Dopełniacz","w pobliżu + dopełniacz: czego? → w pobliżu rzeki."),", nad którą latem odbywają się koncerty."],
+  ["Rozmawiając z ",T("przewodnikiem","przewodnik","Narzędnik","rozmawiać z + narzędnik: z kim? → z przewodnikiem.")," o historii miasta, warto zapytać o najstarsze kamienice."],
+  ["Jeśli ktoś ma ochotę, może spróbować lokalnych ",T("pierogów","pieróg","Dopełniacz","spróbować + dopełniacz: czego? → lokalnych pierogów (l.mn., dopełniacz)."),", na przykład z kapustą."],
+  ["Na zakończenie dnia polecam spacer po ",T("Ostrowie Tumskim","Ostrów Tumski","Miejscownik","po + miejscownik: po czym? → po Ostrowie Tumskim."),"."],
+  ["Nazwy wielu ulic pochodzą od dawnych ",T("zawodów","zawód","Dopełniacz","od + dopełniacz l.mn.: od czego? → od zawodów."),"."],
+  ["Latem kawiarniane ogródki są pełne ",T("turystów","turysta","Dopełniacz","pełne + dopełniacz l.mn.: pełne czego? → pełne turystów."),"."],
+  ["Wielu mieszkańców korzysta z rowerów miejskich, co ułatwia poruszanie się po ",T("mieście","miasto","Miejscownik","po + miejscownik: po czym? → po mieście."),"."],
+  ["Wiosną nad Odrą zebrało się kilku ",T("młodych artystów","młody artysta","Dopełniacz","kilku + dopełniacz l.mn.: kilku kogo? → kilku młodych artystów."),", którzy malowali murale."],
+  ["Na jednym z domów stoi tablica upamiętniająca ",T("znanego poetę","znany poeta","Biernik","upamiętniać + biernik: kogo? → znanego poetę (męski osobowy w bierniku jak dopełniacz)."),"."],
+  ["Podczas festiwalu wszyscy wychodzą na ",T("ulice","ulica","Biernik","wyjść na + biernik: na co? → na ulice."),", by posłuchać muzyki."],
+  ["Na pamiątki warto kupić coś od ",T("lokalnych rzemieślników","lokalny rzemieślnik","Dopełniacz","od + dopełniacz l.mn.: od kogo? → od lokalnych rzemieślników."),"."],
+  [{k:'H',t:'Tekst b'}],
+  ["Rzeka Odra od wieków wyznacza rytm życia Wrocławia. Jej nurt płynie spokojnie, choć wiosną potrafi gwałtownie wzbierać, a mieszkańcy od pokoleń obserwują ją z niepokojem i z podziwem."],
+  ["Dawniej nad brzegami stały młyny, składy zboża i małe warsztaty, w których pracowali ",T("szewcy","szewc","Mianownik","kto pracuje? → szewcy (mianownik l.mn., rzeczownik męski osobowy)."),", a wieczorami nad wodą śpiewały kobiety prujące pościel."],
+  ["Z czasem wzdłuż rzeki powstały nowe bulwary, na których w weekendy spacerują ",T("rodziny","rodzina","Mianownik","kto spaceruje? → rodziny (mianownik l.mn.)."),"z dziećmi."],
+  ["Latem wypożycza się tu łódki i ",T("rowery","rower","Biernik","wypożyczać co? → rowery (biernik l.mn. jak mianownik)."),", a na brzegu grają uliczni muzycy."],
+  ["Kiedy słońce zachodzi, światła odbijają się w wodzie, a mosty stają się podobne do ",T("obrazów","obraz","Dopełniacz","podobny do + dopełniacz l.mn.: do czego? → do obrazów."),"."],
+  ["Jednak nie wszyscy są zadowoleni z rozwoju miasta; część mieszkańców narzeka na brak ",T("miejsc parkingowych","miejsce parkingowe","Dopełniacz","brak + dopełniacz l.mn.: brak czego? → brak miejsc parkingowych."),"."],
+  ["Urzędnicy zapowiadają budowę ",T("kładki","kładka","Dopełniacz","budowa + dopełniacz: budowa czego? → budowa kładki."),"dla pieszych i rowerzystów."],
+  ["Inicjatywę poparło już wielu ",T("radnych","radny","Dopełniacz","wielu + dopełniacz l.mn.: wielu kogo? → wielu radnych."),"z różnych dzielnic."],
+  ["Dyskusja toczy się na zebraniach, na których ",T("urzędnicy","urzędnik","Mianownik","kto tłumaczy projekt? → urzędnicy (mianownik l.mn.)."),"tłumaczą projekt krok po kroku."],
+  ["Historycy podkreślają, że to właśnie tutaj ludzie od stuleci wymieniali ",T("towary","towar","Biernik","wymieniać co? → towary (biernik l.mn. jak mianownik)."),"i nowe pomysły."],
+  ["Zimą na zamarzniętej wodzie organizowano dawniej ",T("zabawy","zabawa","Biernik","organizować co? → zabawy (l.mn., biernik jak mianownik)."),", które przyciągały tłumy."],
+  ["Dla wielu mieszkańców rzeka jest także symbolem ",T("dzieciństwa","dzieciństwo","Dopełniacz","symbol czego? → symbol dzieciństwa."),"i wspomnień."],
+  ["Kto raz zobaczył miasto ",T("z mostu","most","Dopełniacz","z + dopełniacz (skąd?) → z mostu."),"o zachodzie słońca, ten długo go nie zapomina."],
+  ["Mieszkańcy z dumą opowiadają o ",T("historii","historia","Miejscownik","opowiadać o czym? → o historii."),"tego miejsca, choć nie wszyscy znają jego dawne nazwy."],
+  [{k:'H',t:'Tekst c'}],
+  ["Pociąg z Wrocławia do Gdańska odjeżdżał zawsze punktualnie, choć pasażerowie narzekali na brudne okna i zbyt głośne rozmowy w przedziałach. Tego grudniowego poranka wagon był prawie pusty, a w powietrzu unosił się zapach świeżej kawy z bufetu."],
+  ["Pani Irena zajęła miejsce przy oknie, obok ",T("młodego mężczyzny","młody mężczyzna","Dopełniacz","obok + dopełniacz: obok kogo? → obok młodego mężczyzny.")," w szarym swetrze, który przez całą drogę czytał gazetę."],
+  ["Naprzeciwko siedziały dwie studentki, które ciągle dyskutowały o ",T("egzaminie","egzamin","Miejscownik","o + miejscownik: o czym? → o egzaminie."),"z fonetyki, machając notatkami i co chwilę wybuchając śmiechem."],
+  ["Konduktor przyszedł po bilety tuż przed czwartą, a potem zniknął w głębi składu, zostawiając za sobą zapach mokrej wełny."],
+  ["W Toruniu wsiadła grupa turystów z ",T("Niemiec","Niemcy","Dopełniacz","z + dopełniacz l.mn. (skąd?) → z Niemiec."),", którzy głośno fotografowali każdy zakątek starego miasta."],
+  ["Pani Irena nie zwracała na nich uwagi. Myślała o ",T("synu","syn","Miejscownik","myśleć o + miejscownik: o kim? → o synu."),", który od kilku lat mieszkał w Gdańsku i rzadko pisał listy."],
+  ["Za oknami rozciągały się pola, na których pracowali ",T("rolnicy","rolnik","Mianownik","kto pracował? → rolnicy (mianownik l.mn.)."),"w ciepłych kurtkach."],
+  ["Słońce wyszło zza chmur dopiero przed ",T("Bydgoszczą","Bydgoszcz","Narzędnik","przed + narzędnik: przed czym? → przed Bydgoszczą (żeńskie na -cz → -czą)."),", ale i tak nikt nie miał ochoty na rozmowy."],
+  ["Pani Irena patrzyła na to wszystko z ",T("zadowoleniem","zadowolenie","Narzędnik","patrzeć z + narzędnik: z czym? → z zadowoleniem."),"."],
+  ["Gdy pociąg dojechał do celu, młody mężczyzna podziękował jej za ",T("radę","rada","Biernik","podziękować za + biernik: za co? → za radę (żeńskie -a → -ę)."),", którą dała mu w czasie podróży, i zniknął w tłumie na peronie."],
+  ["Na dworcu czekał na nią jej ",T("brata","brat","Biernik","czekać na + biernik osobowy: na kogo? → na brata (jak dopełniacz)."),"z żoną, a obok stała mała dziewczynka z bukietem tulipanów."],
+  [{k:'H',t:'Tekst d'}],
+  ["Stary dom na Nadodrzu stał przy wąskiej uliczce, a jego fasada była pokryta pęknięciami i resztkami farby. Mieszkała w nim od dawna rodzina Nowaków, która nie chciała go opuścić, mimo że remont kosztował fortunę."],
+  ["Każdego wieczoru babcia siadała przy oknie i obserwowała ",T("wnuka","wnuk","Biernik","obserwować kogo? → wnuka (męski osobowy w bierniku jak dopełniacz)."),", który biegał po podwórku z piłką."],
+  ["Ojciec od lat pracował w firmie ",T("transportowej","transportowy","Miejscownik","w + miejscownik: w czym? → w firmie transportowej (przymiotnik żeński: -ej)."),", a matka uczyła w szkole przy Kościuszki."],
+  ["Na ścianach wisiały stare zdjęcia w ",T("ramkach","ramka","Miejscownik","w + miejscownik l.mn.: w czym? → w ramkach."),", a pieniądze były zawsze napięte, więc rodzina oszczędzała na wszystkim."],
+  ["Pewnej zimy Dorota zabrała do domu ",T("rannego ptaka","ranny ptak","Biernik","zabrać kogo? co? → rannego ptaka (ożywiony męski w bierniku jak dopełniacz)."),"z przetrąconym skrzydłem."],
+  ["Ptak szybko wyzdrowiał, ale nie chciał odlecieć, i Dorota przez wiele tygodni karmiła go w kuchni, przy ciepłym ",T("piecu","piec","Miejscownik","przy + miejscownik: przy czym? → przy piecu."),"."],
+  ["Wieczorami dom wypełniał się ",T("śmiechem","śmiech","Narzędnik","wypełnić się czym? → śmiechem."),"i zapachem świeżego chleba, a sąsiedzi chętnie zaglądali do ",T("kuchni","kuchnia","Dopełniacz","zaglądać do + dopełniacz: do czego? → do kuchni."),"."],
+  ["Kiedy miasto ogłosiło program renowacji kamienic, Nowakowie zgłosili się jako pierwsi."],
+  ["Urzędniczka przyszła do nich z ",T("planem","plan","Narzędnik","przyjść z + narzędnik: z czym? → z planem."),"i długo tłumaczyła, co dokładnie zostanie odnowione."],
+  ["Dom odzyskał dawny blask dopiero po dwóch latach prac, ale do dziś babcia mówi o ",T("podwórku","podwórko","Miejscownik","mówić o + miejscownik: o czym? → o podwórku."),"pełnym kwiatów."],
+  [{k:'H',t:'Tekst e'}],
+  ["Wczesnym rankiem grupa turystów wyruszyła z Jeleniej Góry na szlak, który prowadził wysoko w ",T("Karkonoszach","Karkonosze","Miejscownik","w + miejscownik l.mn.: w czym? → w Karkonoszach."),"."],
+  ["Powietrze było rześkie, a ścieżka pokryta cienką warstwą ",T("lodu","lód","Dopełniacz","warstwa czego? → warstwa lodu."),", więc każdy krok wymagał uwagi."],
+  ["Przewodnik nazywał się Tomasz i znał każdy ",T("kamień","kamień","Biernik","znać co? → kamień (męski nieożywiony w bierniku jak mianownik)."),"na szlaku."],
+  ["Na szczycie zrobiło się wietrznie, a mgła zasłoniła widok na dolinę."],
+  ["Turyści z ",T("Warszawy","Warszawa","Dopełniacz","z + dopełniacz (skąd?) → z Warszawy."),"podziwiali widok i robili zdjęcia, a jeden z nich ciągle szukał ",T("mapy","mapa","Dopełniacz","szukać + dopełniacz: czego? → mapy."),"w plecaku."],
+  ["Schodząc w dół, zauważyli stare schronisko, w którym kiedyś nocowali górale."],
+  ["Gospodarz poczęstował ich gorącą herbatą i ",T("ciastem","ciasto","Narzędnik","częstować czym? → ciastem."),"z jagodami."],
+  ["Dzieci siedziały przy ",T("kominku","kominek","Miejscownik","przy + miejscownik: przy czym? → przy kominku."),", słuchając opowieści o zimowych wyprawach."],
+  ["Gdy zmrok zapadł nad ",T("doliną","dolina","Narzędnik","nad + narzędnik: nad czym? → nad doliną."),", wrócili do domu zmęczeni, ale szczęśliwi."],
+  ["Na pamiątkę Tomasz podarował każdemu z nich kawałek ",T("kamienia","kamień","Dopełniacz","kawałek czego? → kawałek kamienia."),"z gór."],
+  [{k:'H',t:'Tekst f'}],
+  ["Współczesne badania nad pamięcią wskazują, że przypominanie sobie wydarzeń nie jest prostym odtwarzaniem zapisów, lecz procesem, w którym mózg nieustannie coś modyfikuje."],
+  ["Zespół badaczy z Wrocławia przeprowadził eksperyment, w którym uczestnicy oglądali krótkie nagrania, a następnie odpowiadali na pytania dotyczące ",T("szczegółów","szczegół","Dopełniacz","dotyczący + dopełniacz: czego? → dotyczące szczegółów."),"."],
+  ["Okazało się, że ich relacje zmieniały się zależnie od tego, czy pytania sugerowały obecność przedmiotów, których w nagraniu w ogóle nie było."],
+  ["Szczególnie podatne na sugestie okazały się osoby, które przed eksperymentem czytały wiele ",T("powieści","powieść","Dopełniacz","wiele + dopełniacz l.mn.: czego? → wiele powieści (żeńskie na -ść → -ści)."),"o tematyce kryminalnej."],
+  ["Autorzy podkreślają, że zjawisko to nie oznacza słabości ",T("umysłu","umysł","Dopełniacz","słabość czego? → słabość umysłu."),", lecz raczej jego elastyczność."],
+  ["Według krytyków wyniki są zbyt skromne, by wyciągać z nich daleko idące ",T("wnioski","wniosek","Biernik","wyciągać co? → wnioski (l.mn. biernik jak mianownik)."),"."],
+  ["Wielu psychologów zwraca uwagę na rolę ",T("emocje","emocja","Mianownik","które? → emocje (mianownik l.mn.)."),", które towarzyszyły wydarzeniom."],
+  ["Metodologia pozostaje przedmiotem sporu, ponieważ laboratoryjne warunki rzadko odzwierciedlają ",T("sytuacje","sytuacja","Biernik","odzwierciedlać co? → sytuacje (l.mn. biernik jak mianownik)."),", w których ludzie przypominają sobie przeszłość."],
+  ["Nie ulega jednak wątpliwości, że dalsze badania wymagają połączenia psychologii z ",T("neurobiologią","neurobiologia","Narzędnik","połączyć z + narzędnik: z czym? → z neurobiologią."),"i analizy ",T("danych klinicznych","dane kliniczne","Dopełniacz","analiza czego? → analiza danych klinicznych."),"."],
+  ["Tak czy inaczej, pamięć pozostaje jednym z najbardziej tajemniczych zjawisk, jakie znamy."],
+  [{k:'H',t:'Tekst g'}],
+  ["Kiedy Ignacy wrócił z zagranicy, miasto zastał zmienione nie do poznania, choć kamienice przy rynku wyglądały jak dawniej."],
+  ["Dawnego przyjaciela, Józefa, znalazł w małym warsztacie przy ulicy, gdzie naprawiał ",T("zegary","zegar","Biernik","naprawiać co? → zegary (l.mn. biernik jak mianownik)."),"wraz z uczniem."],
+  ["Józef przywitał go serdecznie, choć w jego oczach widać było zmęczenie i troskę o przyszłość rodziny."],
+  ["Opowiadał mu o kłopotach z bankiem i o długach, które narastały z roku na rok, a także o ",T("wierzycielu","wierzyciel","Miejscownik","o + miejscownik: o kim? → o wierzycielu."),", który nie chciał czekać."],
+  ["Ignacy słuchał uważnie, ale myślami wracał do ",T("domu","dom","Dopełniacz","wracać do + dopełniacz: do czego? → do domu."),", w którym czekała na niego żona."],
+  ["Na zewnątrz robiło się późno, a latarnie zapalały się jedna po drugiej, rzucając drżące światło na bruk. Wracając, minął kościół, przy którym tłoczyli się żebracy i dzieci z ",T("koszykiem","koszyk","Narzędnik","z + narzędnik: z czym? → z koszykiem."),"pełnym chleba."],
+  ["Pomyślał, że gdyby nie ",T("pieniądze","pieniądz","Mianownik","gdyby nie + mianownik: kto? co? → gdyby nie pieniądze (l.mn.)."),", wszystko byłoby prostsze. Przez chwilę stali w milczeniu, nie wiedząc, od czego zacząć ",T("rozmowę","rozmowa","Biernik","zacząć co? → rozmowę (żeńskie -a → -ę)."),"."],
+  ["Nazajutrz Ignacy wyszedł z ",T("listem","list","Narzędnik","wyjść z + narzędnik: z czym? → z listem."),"w kieszeni i długo szukał właściwego domu."],
+  [{k:'H',t:'Tekst h'}],
+  ["Biblioteka uniwersytecka mieściła się w dawnym klasztorze, a jej sale pachniały kurzem i ",T("pergaminem","pergamin","Narzędnik","pachnieć czym? → pergaminem."),"."],
+  ["Wieczorami przychodził tu student filologii, który od miesięcy zgłębiał historię ",T("poezji","poezja","Dopełniacz","historia czego? → historia poezji."),"barokowej."],
+  ["Nie zwracał uwagi na ",T("woźnego","woźny","Biernik","nie zwracać uwagi na + biernik osobowy → woźnego (jak dopełniacz)."),", który co chwilę przechodził korytarzem z dzwonkiem."],
+  ["Siedział przy ",T("rękopisie","rękopis","Miejscownik","przy + miejscownik: przy czym? → przy rękopisie."),"zapisanym drobnym pismem, a obok leżały stare notatki."],
+  ["Ktoś dopisał tam ołówkiem kilka uwag, prawdopodobnie już po śmierci poety."],
+  ["Wnioski z tych zapisków mogły zmienić dotychczasowe przekonania o ",T("twórczości","twórczość","Miejscownik","o + miejscownik: o czym? → o twórczości (żeńskie na -ość → -ości)."),"tego okresu."],
+  ["Student długo patrzył na tekst, nie mogąc uwierzyć, że właśnie odkrywa fragment dotychczas nieznany."],
+  ["Gdy zamknięto bibliotekę, wyszedł na ",T("ulicę","ulica","Biernik","wyjść na + biernik: na co? → na ulicę."),"i szedł powoli w stronę rynku, układając w głowie zdania, które miał zapisać na ",T("kartce","kartka","Miejscownik","na + miejscownik: na czym? → na kartce."),"następnego dnia."]
+]},
+{id:2, title:"Sklep z zegarkami", type:"Banku słów", hint:"Wszystkie słowa są w ramce, ale część z nich nie pasuje. Kliknij pustą linię, a potem słowo w ramce. Kliknięcie wypełnionej linii zwraca słowo do ramki.", frame:["ulicę","ulica","klientów","klientom","mosiądzu","mosiądz","cenie","ceny","zegar","zegara","domu","dom","kuchni","kuchnię","Warszawy","Warszawie","kwiaty","kwiat","kwiatem"], paras:[
+  ["Od rana pan Wiktor stał za ladą i patrzył na ",B(["ulica","ulicę","ulicy"],"ulicę","Biernik","patrzeć na + biernik: na co? → na ulicę."),", po której jeździły wozy."],
+  ["Nie zwracał uwagi na ",B(["klienci","klientów","klientom"],"klientów","Biernik","zwracać uwagę na + biernik osobowy l.mn. → na klientów (jak dopełniacz)."),", którzy wchodzili bez pytania."],
+  ["Zegarki leżały w szufladach z ",B(["mosiądz","mosiądzu","mosiądzem"],"mosiądzu","Dopełniacz","z + dopełniacz (z czego? materiał) → z mosiądzu.")," i srebra."],
+  ["Właściciel rozmawiał o ",B(["cena","ceny","cenie"],"cenie","Miejscownik","o + miejscownik: o czym? → o cenie.")," z każdym kupującym osobno."],
+  ["Najbardziej cenił sobie stary ",B(["zegar","zegara","zegarem"],"zegar","Biernik","cenić sobie + biernik: co? → zegar (męski nieożywiony w bierniku jak w mianowniku).")," z wahadłem."],
+  ["Kiedy robiło się późno, zamykał sklep i szedł do ",B(["dom","domu","domem"],"domu","Dopełniacz","do + dopełniacz: do czego? → do domu.")," przy Rynku."],
+  ["Żona czekała na niego w ",B(["kuchnia","kuchni","kuchnię"],"kuchni","Miejscownik","w + miejscownik: w czym? → w kuchni."),", z gorącą zupą."],
+  ["Syn wrócił z ",B(["Warszawa","Warszawy","Warszawie"],"Warszawy","Dopełniacz","z + dopełniacz (skąd?) → z Warszawy.")," i przywiózł listy od krewnych."],
+  ["Dziewczyna przyniosła mu ",B(["kwiat","kwiaty","kwiatem"],"kwiaty","Biernik","przynieść co? → kwiaty (l.mn., biernik jak mianownik).")," z ogrodu."]
+]},
+{id:3, title:"Zasady i wydatki", type:"Lista rozwijana", hint:"Wybierz właściwą formę z listy rozwijanej.", paras:[
+  ["Bez ",D(["pieniędzy","pieniądze","pieniędzmi"],"pieniędzy","Dopełniacz","bez + dopełniacz l.mn.: bez czego? → bez pieniędzy.")," trudno było wtedy przetrwać zimę."],
+  ["Ojciec przywiózł z targu dwa ",D(["kosz","kosze","koszami"],"kosze","Mianownik","dwa + mianownik l.mn. → dwa kosze.")," jabłek."],
+  ["Dzieci bawiły się przed ",D(["kamienica","kamienicy","kamienicą"],"kamienicą","Narzędnik","przed + narzędnik: przed czym? → przed kamienicą.")," aż do zmroku."],
+  ["Nauczyciel wytłumaczył nam zasady ",D(["gramatyka","gramatyki","gramatykę"],"gramatyki","Dopełniacz","zasady czego? → zasady gramatyki."),"."],
+  ["Po powrocie z podróży opowiadała o ",D(["Paryż","Paryżu","Paryżem"],"Paryżu","Miejscownik","o + miejscownik: o czym? → o Paryżu.")," i o tamtejszych ludziach."],
+  ["Trzeba było zapłacić za ",D(["wynajem","wynajmu","wynajmem"],"wynajem","Biernik","zapłacić za + biernik: za co? → za wynajem.")," mieszkania z góry."],
+  ["W tym tygodniu wszyscy mówią o ",D(["nowy szef","nowym szefie","nowego szefa"],"nowym szefie","Miejscownik","o + miejscownik: o kim? → o nowym szefie (przymiotnik i rzeczownik w miejscowniku).")," w firmie."],
+  ["Lekarz zalecił mu odpoczynek nad ",D(["morze","morzem","morza"],"morzem","Narzędnik","nad + narzędnik: nad czym? → nad morzem."),"."],
+  ["Każdy z uczniów otrzymał ",D(["dyplom","dyplomu","dyplomem"],"dyplom","Biernik","otrzymać co? → dyplom (męski nieożywiony).")," za wyniki."],
+  ["Mama powiedziała, że chętnie pomoże ",D(["sąsiad","sąsiadowi","sąsiada"],"sąsiadowi","Celownik","pomóc komu? → sąsiadowi.")," w ogrodzie."]
+]}
+];
+
+const GLOSS=[
+  ["krasnal","гном (фигурка гнома)","мн. krasnale, род. krasnali"],
+  ["jubileusz","юбилей","jubileusz czego? → jubileusz uniwersytetu"],
+  ["w pobliżu","рядом, неподалёку","+ dopełniacz: w pobliżu rzeki"],
+  ["przewodnik","гид; проводник","rozmawiać z kim? → z przewodnikiem"],
+  ["ratusz","ратуша","rzeczownik męski, nieożywiony"],
+  ["kamienica","городской дом (многоквартирный, старой постройки)","za + narzędnik: za kamienicą"],
+  ["pieróg","пирожок с начинкой (пироги)","mn. pierogi, dop. pierogów"],
+  ["ogródek kawiarniany","летняя терраса кафе","mn. ogródki kawiarniane"],
+  ["zawód","профессия","od + dopełniacz l.mn.: od zawodów"],
+  ["rzemieślnik","ремесленник","od kogo? → od rzemieślników"],
+  ["upamiętniać","увековечивать, напоминать о","kogo? co? → upamiętniać poetę"],
+  ["chwalić sobie","быть довольным, одобрять","chwalą sobie życie (biernik bez zmian)"],
+  ["zaułek","переулок","mn. zaułki"],
+  ["dzięki","благодаря","+ dopełniacz: dzięki komu? → dzięki krasnali"]
+];
+const GAPS=[], VOC=new Map();
+let selSlot=null;
+const MODE=()=>document.getElementById('mode').value;
+let current=0;
+
+function buildTest(test,idx){
+  const wrap=document.createElement('section');
+  wrap.className='box'; wrap.dataset.t=idx; wrap.style.display='block';
+  wrap.innerHTML=`<h2>Zadanie ${test.id}. ${test.title}</h2><p class="sub" style="margin:0 0 10px">${test.hint||'Wpisz właściwą formę wyrazu w nawiasie.'}</p>`;
+  const frameChips={};
+  if(test.frame){
+    const fr=document.createElement('div'); fr.className='bank';
+    fr.style.cssText='border:1px dashed var(--bordo);border-radius:8px;padding:10px;background:#fffdf7';
+    test.frame.slice().sort((x,y)=>x.localeCompare(y,'pl')).forEach(w=>{
+      const c=document.createElement('button'); c.className='chip'; c.textContent=w;
+      c.onclick=()=>{
+        if(!selSlot||selSlot.dataset.v) return;
+        selSlot.dataset.v=w; selSlot.textContent=w; c.disabled=true;
+        selSlot.classList.remove('sel'); selSlot=null;
+      };
+      frameChips[w]=c; fr.append(c);
+    });
+    wrap.append(fr);
+  }
+  test.paras.forEach(parts=>{
+    if(parts[0] && parts[0].k==='H'){ const hh=document.createElement('h3'); hh.textContent=parts[0].t; hh.style.cssText='font:600 18px Georgia,serif;color:var(--bordo);margin:18px 0 6px'; wrap.append(hh); return; }
+    const p=document.createElement('p'); p.className='sent';
+    parts.forEach(part=>{
+      if(typeof part==='string'){ p.append(part); return; }
+      if(part.k==='V'){
+        const sp=document.createElement('span'); sp.className='vocab'; sp.textContent=part.w;
+        const tt=document.createElement('span'); tt.className='tr'; tt.textContent=' — '+part.tr;
+        sp.onclick=()=>tt.classList.toggle('on');
+        p.append(sp,tt); VOC.set(part.w,part.tr); return;
+      }
+      const g={spec:part,test:idx,p,el:null,rule:null};
+      if(part.k==='T'){
+        const lem=document.createElement('span'); lem.className='lem'; lem.textContent=`(${part.b}) `;
+        const i=document.createElement('input'); i.className='gap'; i.autocomplete='off';
+        g.el=i; p.append(lem,i,' ');
+      }
+      if(part.k==='D'){
+        const sel=document.createElement('select'); sel.className='gap';
+        sel.append(new Option('—',''));
+        part.o.forEach(o=>sel.append(new Option(o,o)));
+        g.el=sel; p.append(sel,' ');
+      }
+      if(part.k==='B'){
+        const sl=document.createElement('span'); sl.className='slot'; sl.textContent='______';
+        sl.onclick=()=>{
+          if(sl.dataset.v){
+            if(frameChips[sl.dataset.v]) frameChips[sl.dataset.v].disabled=false;
+            sl.dataset.v=''; sl.textContent='______'; sl.classList.remove('sel');
+            if(selSlot===sl) selSlot=null;
+            return;
+          }
+          document.querySelectorAll('.slot.sel').forEach(x=>x.classList.remove('sel'));
+          sl.classList.add('sel'); selSlot=sl;
+        };
+        g.el=sl; p.append(sl,' ');
+      }
+      GAPS.push(g);
+    });
+    wrap.append(p);
+  });
+  const row=document.createElement('div');
+  const btn=document.createElement('button'); btn.className='btn'; btn.textContent='Sprawdź zadanie';
+  const st=document.createElement('span'); st.className='status'; st.id='st'+idx;
+  btn.onclick=()=>check(idx);
+  row.append(btn,st); wrap.append(row);
+  return wrap;
+}
+
+function check(idx){
+  const gs=GAPS.filter(g=>g.test===idx);
+  gs.forEach(g=>{
+    const sp=g.spec;
+    let v;
+    if(sp.k==='T'){ v=g.el.value.trim(); g.ok=!!v && v.toLowerCase()===sp.a.toLowerCase(); }
+    else if(sp.k==='D'){ v=g.el.value; g.ok=!!v && v===sp.a; }
+    else { v=g.el.dataset.v||''; g.ok=!!v && v===sp.a; }
+    g.answered=!!v;
+    g.el.classList.remove('right','wrong');
+    if(g.rule){ g.rule.remove(); g.rule=null; }
+    if(!v) return;
+    g.el.classList.add(g.ok?'right':'wrong');
+    if(!g.ok && MODE()==='study'){
+      const r=document.createElement('div'); r.className='rule on';
+      r.textContent=`Poprawnie: ${sp.a}. ${sp.r}`;
+      g.rule=r; g.p.append(r);
+    }
+  });
+  const n=gs.filter(g=>g.ok).length;
+  document.getElementById('st'+idx).textContent=`wynik: ${n} / ${gs.length}`;
+}
+
+function summary(){
+  const box=document.getElementById('summary');
+  const done=TESTS.map((t,i)=>GAPS.filter(g=>g.test===i));
+  const answered=GAPS.filter(g=>g.answered).length;
+  if(!GAPS.every(g=>g.answered)){
+    box.style.display='block';
+    box.innerHTML='<b>Najpierw wypełnij i sprawdź wszystkie pola.</b>';
+    return;
+  }
+  const total=GAPS.length, good=GAPS.filter(g=>g.ok).length;
+  const cases={};
+  GAPS.forEach(g=>{ const c=g.spec.c; cases[c]=cases[c]||{n:0,ok:0}; cases[c].n++; if(g.ok) cases[c].ok++; });
+  const wrong=GAPS.filter(g=>!g.ok);
+  let html=`<h2 style="font-size:19px">Wynik: ${good} / ${total}</h2>`;
+  html+='<table><tr><th>Przypadek</th><th>Poprawnie</th></tr>';
+  Object.entries(cases).forEach(([c,v])=>{ html+=`<tr><td>${c}</td><td>${v.ok} / ${v.n}</td></tr>`; });
+  html+='</table>';
+  if(wrong.length && MODE()==='study'){
+    html+='<p><b>Błędy:</b></p><ul>'+wrong.map(g=>`<li>Zadanie ${g.test+1}: ${g.spec.a} (${g.spec.c})</li>`).join('')+'</ul>';
+  }
+  const lines=[`Wynik: ${good}/${total}`,...Object.entries(cases).map(([c,v])=>`${c}: ${v.ok}/${v.n}`)];
+  if(wrong.length) lines.push('Błędy (przypadek): '+wrong.map(g=>g.spec.c).join(', '));
+  html+=`<p style="margin:8px 0 0"><b>Wynik do przesłania nauczycielce:</b></p><textarea id="resbox" readonly>${lines.join('\n')}</textarea><button class="btn ghost" style="margin-top:6px" onclick="copyRes()">Kopiuj wynik</button>`;
+  box.style.display='block'; box.innerHTML=html;
+  box.scrollIntoView({behavior:'smooth'});
+}
+
+function copyRes(){
+  const t=document.getElementById('resbox'); t.select();
+  try{ navigator.clipboard.writeText(t.value); }catch(e){ document.execCommand('copy'); }
+}
+
+function init(){
+  const root=document.getElementById('tests');
+  TESTS.forEach((t,i)=>root.append(buildTest(t,i)));
+  const gl=document.getElementById('gloss');
+  GLOSS.slice().sort((a,b)=>a[0].localeCompare(b[0],'pl')).forEach(([w,tr,note])=>{
+    const d=document.createElement('div'); d.innerHTML=`<b>${w}</b> — ${tr}${note?` <span style="color:#7a6268;font-size:13px">(${note})</span>`:''}`; gl.append(d);
+  });
+  document.getElementById('sumBtn').onclick=summary;
+}
+init();
+</script>
+</body>
+</html>
